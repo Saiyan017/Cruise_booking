@@ -14,4 +14,9 @@ urlpatterns = [
         views.create_booking,
         name="create_booking"
     ),
+    path(
+    "apply-promotion/",
+    views.apply_promotion,
+    name="apply_promotion"
+),
 ]

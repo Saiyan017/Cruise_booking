@@ -1090,7 +1090,7 @@
                     <div class="services">
 
 
-                        <!-- Airport Transfer -->
+                        <!-- Insurance -->
 
                         <label class="service">
 
@@ -1099,8 +1099,8 @@
                                 <input
                                     type="checkbox"
                                     class="service-checkbox"
-                                    data-price="5000"
-                                    value="Airport Transfer"
+                                    data-price="80"
+                                    value="Insurance"
                                 >
 
 
@@ -1109,8 +1109,6 @@
                                     <div class="service-name">
                                         Insurance
                                     </div>
-
-                                    
 
                                 </div>
 
@@ -1134,7 +1132,7 @@
                                 <input
                                     type="checkbox"
                                     class="service-checkbox"
-                                    data-price="8000"
+                                    data-price="15"
                                     value="Wi-Fi Package"
                                 >
 
@@ -1155,14 +1153,14 @@
 
 
                             <span class="service-price">
-                                ₹8,000
+                                ₹15
                             </span>
 
                         </label>
 
 
 
-                        <!-- Dining -->
+                        <!-- Shore Excursion -->
 
                         <label class="service">
 
@@ -1171,8 +1169,8 @@
                                 <input
                                     type="checkbox"
                                     class="service-checkbox"
-                                    data-price="12000"
-                                    value="Premium Dining"
+                                    data-price="120"
+                                    value="Shore Excursion"
                                 >
 
 
@@ -1183,7 +1181,7 @@
                                     </div>
 
                                     <div class="service-description">
-                                        Access to premium restaurants
+                                        Explore exciting destinations
                                     </div>
 
                                 </div>
@@ -1197,9 +1195,6 @@
 
                         </label>
 
-
-
-                    
 
                     </div>
 
@@ -1434,7 +1429,6 @@
 
     <script>
 
-
         /* =====================================
            ELEMENTS
         ====================================== */
@@ -1540,6 +1534,8 @@
 
         let promoDiscount = 0;
 
+        let appliedPromoCode = "";
+
 
 
         /* =====================================
@@ -1549,9 +1545,44 @@
         function formatCurrency(amount) {
 
             return "₹" +
-                amount.toLocaleString(
-                    "en-IN"
+                Number(amount).toLocaleString(
+                    "en-IN",
+                    {
+                        maximumFractionDigits: 2
+                    }
                 );
+
+        }
+
+
+
+        /* =====================================
+           CSRF TOKEN
+        ====================================== */
+
+        function getCSRFToken() {
+
+            const cookieValue =
+                document.cookie
+                    .split("; ")
+                    .find(
+                        row =>
+                            row.startsWith(
+                                "csrftoken="
+                            )
+                    );
+
+
+            if (!cookieValue) {
+
+                return "";
+
+            }
+
+
+            return decodeURIComponent(
+                cookieValue.split("=")[1]
+            );
 
         }
 
@@ -1800,6 +1831,7 @@
                 ) || 0;
 
 
+
             /* ================================
                PASSENGERS
             ================================= */
@@ -1983,7 +2015,22 @@
 
                 checkbox.addEventListener(
                     "change",
-                    updateSummary
+                    function () {
+
+                        /*
+                         * If a promotion has already
+                         * been applied, remove it
+                         * because subtotal changed.
+                         */
+
+                        promoDiscount = 0;
+                        appliedPromoCode = "";
+
+                        promoMessage.textContent = "";
+
+                        updateSummary();
+
+                    }
                 );
 
             }
@@ -1997,7 +2044,7 @@
 
         applyPromo.addEventListener(
             "click",
-            function () {
+            async function () {
 
 
                 const code =
@@ -2006,88 +2053,270 @@
                         .toUpperCase();
 
 
-                /*
-                    Temporary demo codes.
+                /* ==============================
+                   EMPTY CODE
+                =============================== */
 
-                    IMPORTANT:
-                    In your final Django project,
-                    promotional codes should be
-                    validated by Django/database.
-                */
-
-
-                if (
-                    code === "CRUISE10"
-                ) {
-
-
-                    promoDiscount =
-                        cruisePrice * 0.10;
-
-
-                    promoMessage.textContent =
-                        "✓ 10% discount applied";
-
-
-                    promoMessage.style.color =
-                        "green";
-
-                }
-
-
-                else if (
-                    code === "WELCOME5000"
-                ) {
-
-
-                    promoDiscount = 5000;
-
-
-                    promoMessage.textContent =
-                        "✓ ₹5,000 discount applied";
-
-
-                    promoMessage.style.color =
-                        "green";
-
-                }
-
-
-                else if (
-                    code === ""
-                ) {
-
+                if (code === "") {
 
                     promoDiscount = 0;
 
+                    appliedPromoCode = "";
 
                     promoMessage.textContent =
-                        "Please enter a promotional code";
-
+                        "Please enter a promotional code.";
 
                     promoMessage.style.color =
                         "#d93025";
 
+                    updateSummary();
+
+                    return;
+
                 }
 
 
-                else {
+
+                /* ==============================
+                   CURRENT ADULT FARE
+                =============================== */
+
+                const adults =
+                    parseInt(
+                        adultCount.value
+                    ) || 1;
+
+
+                const adultFare =
+                    cruisePrice *
+                    adults;
+
+
+
+                /* ==============================
+                   CURRENT CHILDREN FARE
+                =============================== */
+
+                let childrenFare = 0;
+
+
+                const childAgeInputs =
+                    document.querySelectorAll(
+                        ".child-age-input"
+                    );
+
+
+                childAgeInputs.forEach(
+                    function (input) {
+
+
+                        const age =
+                            parseInt(
+                                input.value
+                            );
+
+
+                        if (
+                            !isNaN(age) &&
+                            age >= 0 &&
+                            age <= 17
+                        ) {
+
+                            childrenFare +=
+                                calculateChildFare(
+                                    age
+                                );
+
+                        }
+
+                    }
+                );
+
+
+
+                /* ==============================
+                   CURRENT SERVICE PRICE
+                =============================== */
+
+                let servicesPrice = 0;
+
+
+                serviceCheckboxes.forEach(
+                    function (checkbox) {
+
+
+                        if (
+                            checkbox.checked
+                        ) {
+
+                            servicesPrice +=
+                                Number(
+                                    checkbox.dataset
+                                        .price
+                                );
+
+                        }
+
+                    }
+                );
+
+
+
+                /* ==============================
+                   SUBTOTAL
+                =============================== */
+
+                const subtotal =
+                    adultFare +
+                    childrenFare +
+                    servicesPrice;
+
+
+
+                /* ==============================
+                   SEND TO DJANGO
+                =============================== */
+
+                try {
+
+
+                    applyPromo.disabled =
+                        true;
+
+
+                    applyPromo.textContent =
+                        "Checking...";
+
+
+                    const response =
+                        await fetch(
+                            "{% url 'apply_promotion' %}",
+                            {
+
+                                method: "POST",
+
+                                headers: {
+
+                                    "Content-Type":
+                                        "application/x-www-form-urlencoded",
+
+                                    "X-CSRFToken":
+                                        getCSRFToken()
+
+                                },
+
+                                body:
+                                    new URLSearchParams({
+
+                                        code: code,
+
+                                        subtotal:
+                                            subtotal
+
+                                    })
+
+                            }
+                        );
+
+
+                    const data =
+                        await response.json();
+
+
+
+                    /* ==============================
+                       PROMOTION ACCEPTED
+                    =============================== */
+
+                    if (data.success) {
+
+
+                        promoDiscount =
+                            Number(
+                                data.discount
+                            );
+
+
+                        appliedPromoCode =
+                            data.code;
+
+
+                        promoMessage.textContent =
+                            data.message;
+
+
+                        promoMessage.style.color =
+                            "green";
+
+
+                        updateSummary();
+
+                    }
+
+
+
+                    /* ==============================
+                       PROMOTION REJECTED
+                    =============================== */
+
+                    else {
+
+
+                        promoDiscount = 0;
+
+                        appliedPromoCode = "";
+
+
+                        promoMessage.textContent =
+                            data.message;
+
+
+                        promoMessage.style.color =
+                            "#d93025";
+
+
+                        updateSummary();
+
+                    }
+
+                }
+
+                catch (error) {
+
+
+                    console.error(
+                        "Promotion error:",
+                        error
+                    );
 
 
                     promoDiscount = 0;
 
+                    appliedPromoCode = "";
+
 
                     promoMessage.textContent =
-                        "Invalid promotional code";
-
+                        "Unable to validate promotional code.";
 
                     promoMessage.style.color =
                         "#d93025";
 
+
+                    updateSummary();
+
                 }
 
+                finally {
 
-                updateSummary();
+
+                    applyPromo.disabled =
+                        false;
+
+
+                    applyPromo.textContent =
+                        "Apply";
+
+                }
 
             }
         );
@@ -2129,6 +2358,31 @@
                     );
 
                     adultCount.focus();
+
+                    return;
+
+                }
+
+
+
+                /* ==============================
+                   CAPACITY VALIDATION
+                =============================== */
+
+                const capacity =
+                    parseInt(
+                        "{{ cruise.capacity }}"
+                    );
+
+
+                if (
+                    adults + children >
+                    capacity
+                ) {
+
+                    alert(
+                        "The number of passengers exceeds the cruise capacity."
+                    );
 
                     return;
 
@@ -2191,7 +2445,7 @@
                     Later we will submit this
                     information to Django.
 
-                    Example:
+                    Available information:
 
                     adults
                     children

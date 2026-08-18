@@ -1,5 +1,8 @@
-from django.shortcuts import render , get_object_or_404 , redirect
-from .models import Cruise , Booking
+from django.shortcuts import render , get_object_or_404 , redirect 
+from django.http import JsonResponse
+from django.utils import timezone
+from django.db.models import Count
+from .models import Cruise , Booking , Promotion , PromotionUsage
 
 def view_cruise(request):
     cruises = Cruise.objects.all()
@@ -133,3 +136,105 @@ def create_booking(request, id):
         "booking",
         id=id
     )
+    
+
+
+
+def apply_promotion(request):
+
+    if request.method != "POST":
+        return JsonResponse({
+            "success": False,
+            "message": "Invalid request."
+        })
+
+
+    code = request.POST.get(
+        "code",
+        ""
+    ).strip().upper()
+
+
+    if not code:
+
+        return JsonResponse({
+            "success": False,
+            "message":
+                "Please enter a promotion code."
+        })
+
+
+    try:
+
+        promotion = Promotion.objects.get(
+            code=code
+        )
+
+    except Promotion.DoesNotExist:
+
+        return JsonResponse({
+            "success": False,
+            "message":
+                "Invalid promotion code."
+        })
+
+
+    # Current time
+
+    now = timezone.now()
+
+
+    # Check valid date
+
+    if (
+        now < promotion.valid_from
+        or
+        now > promotion.valid_to
+    ):
+
+        return JsonResponse({
+            "success": False,
+            "message":
+                "This promotion is expired or not active."
+        })
+
+
+    # Check maximum usage
+
+    total_uses = (
+        PromotionUsage.objects
+        .filter(promotion=promotion)
+        .count()
+    )
+
+
+    if total_uses >= promotion.max_uses:
+
+        return JsonResponse({
+            "success": False,
+            "message":
+                "This promotion has reached its maximum usage."
+        })
+
+
+    return JsonResponse({
+
+        "success": True,
+
+        "code": promotion.code,
+
+        "type": promotion.type,
+
+        "value": float(
+            promotion.value
+        ),
+
+        "min_spend": float(
+            promotion.min_spend
+        ),
+
+        "message":
+            "Promotion applied successfully."
+
+    })
+
