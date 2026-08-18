@@ -2231,10 +2231,44 @@
                     if (data.success) {
 
 
-                        promoDiscount =
-                            Number(
-                                data.discount
-                            );
+                        /* Check min_spend */
+                        if (
+                            subtotal < data.min_spend
+                        ) {
+
+                            promoDiscount = 0;
+
+                            appliedPromoCode = "";
+
+                            promoMessage.textContent =
+                                "Minimum spend of $" +
+                                data.min_spend.toFixed(2) +
+                                " required for this code.";
+
+                            promoMessage.style.color =
+                                "#d93025";
+
+                            updateSummary();
+
+                        } else {
+
+                        /* Compute actual discount */
+                        if (data.type === "percentage") {
+
+                            promoDiscount =
+                                subtotal *
+                                (data.value / 100);
+
+                        } else {
+
+                            /* flat amount */
+                            promoDiscount =
+                                Math.min(
+                                    data.value,
+                                    subtotal
+                                );
+
+                        }
 
 
                         appliedPromoCode =
@@ -2250,6 +2284,8 @@
 
 
                         updateSummary();
+
+                        } /* end else (min_spend ok) */
 
                     }
 
