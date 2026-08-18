@@ -1,0 +1,1461 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Available Cruises</title>
+
+
+    <!-- =========================
+         CSS
+    ========================== -->
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f8fb;
+            color: #172033;
+        }
+
+
+        /* =========================
+           NAVBAR
+        ========================== */
+
+        .navbar {
+            height: 70px;
+
+            background: white;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 7%;
+
+            box-shadow:
+                0 2px 15px rgba(0, 0, 0, 0.08);
+
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            color: #087ea4;
+        }
+
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+
+        .nav-links a {
+            text-decoration: none;
+            color: #555;
+            font-size: 15px;
+        }
+
+
+        .nav-links a:hover {
+            color: #087ea4;
+        }
+
+
+        .login-btn {
+            background: #087ea4;
+            color: white;
+
+            text-decoration: none;
+
+            padding: 10px 20px;
+
+            border-radius: 8px;
+
+            font-weight: 600;
+        }
+
+
+        /* =========================
+           HERO
+        ========================== */
+
+        .hero {
+
+            min-height: 300px;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            text-align: center;
+
+            background:
+                linear-gradient(
+                    rgba(0, 70, 100, 0.8),
+                    rgba(0, 70, 100, 0.8)
+                );
+
+            color: white;
+        }
+
+
+        .hero h1 {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+
+        .hero p {
+            font-size: 18px;
+            color: #e7f8ff;
+        }
+
+
+        /* =========================
+           SEARCH SECTION
+        ========================== */
+
+        .search-section {
+
+            width: 86%;
+
+            max-width: 1200px;
+
+            margin: -35px auto 50px;
+
+            position: relative;
+            z-index: 10;
+        }
+
+
+        .search-container {
+
+            background: white;
+
+            padding: 22px;
+
+            border-radius: 14px;
+
+            display: grid;
+
+            grid-template-columns:
+                2fr 1fr 1fr;
+
+            gap: 15px;
+
+            box-shadow:
+                0 10px 30px
+                rgba(0, 0, 0, 0.12);
+        }
+
+
+        input,
+        select {
+
+            width: 100%;
+
+            height: 48px;
+
+            padding: 0 15px;
+
+            border: 1px solid #dce3eb;
+
+            border-radius: 8px;
+
+            outline: none;
+
+            font-size: 14px;
+        }
+
+
+        input:focus,
+        select:focus {
+
+            border-color: #087ea4;
+        }
+
+
+        /* =========================
+           CRUISE SECTION
+        ========================== */
+
+        .cruise-section {
+
+            width: 86%;
+
+            max-width: 1200px;
+
+            margin: auto auto 70px;
+        }
+
+
+        .section-header {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-bottom: 30px;
+        }
+
+
+        .section-header h2 {
+
+            font-size: 30px;
+
+            margin-bottom: 7px;
+        }
+
+
+        .section-header p {
+
+            color: #6c7685;
+        }
+
+
+        .cruise-count {
+
+            background: #e4f5fa;
+
+            color: #087ea4;
+
+            padding: 10px 16px;
+
+            border-radius: 20px;
+
+            font-weight: 600;
+        }
+
+
+        /* =========================
+           CRUISE GRID
+        ========================== */
+
+        .cruise-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, 1fr);
+
+            gap: 25px;
+        }
+
+
+        /* =========================
+           CARD
+        ========================== */
+
+        .cruise-card {
+
+            background: white;
+
+            border-radius: 16px;
+
+            overflow: hidden;
+
+            box-shadow:
+                0 5px 20px
+                rgba(0, 0, 0, 0.07);
+
+            transition: 0.3s;
+
+            animation: fadeIn 0.5s ease;
+        }
+
+
+        .cruise-card:hover {
+
+            transform: translateY(-6px);
+
+            box-shadow:
+                0 15px 35px
+                rgba(0, 0, 0, 0.12);
+        }
+
+
+        /* =========================
+           CARD HEADER
+        ========================== */
+
+        .card-header {
+
+            height: 150px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #087ea4,
+                    #075b7a
+                );
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            position: relative;
+        }
+
+
+        .ship-icon {
+
+            font-size: 65px;
+        }
+
+
+        .destination {
+
+            position: absolute;
+
+            top: 15px;
+
+            right: 15px;
+
+            background: white;
+
+            color: #087ea4;
+
+            padding: 7px 13px;
+
+            border-radius: 20px;
+
+            font-size: 12px;
+
+            font-weight: 600;
+        }
+
+
+        /* =========================
+           CARD BODY
+        ========================== */
+
+        .card-body {
+
+            padding: 22px;
+        }
+
+
+        .label {
+
+            color: #8994a4;
+
+            font-size: 10px;
+
+            text-transform: uppercase;
+
+            display: block;
+
+            margin-bottom: 5px;
+        }
+
+
+        .cruise-line {
+
+            font-size: 21px;
+
+            margin-bottom: 5px;
+        }
+
+
+        .ship-name {
+
+            color: #4d5968;
+
+            font-size: 15px;
+
+            font-weight: 600;
+
+            margin-bottom: 20px;
+        }
+
+
+        /* =========================
+           DETAILS
+        ========================== */
+
+        .details {
+
+            display: grid;
+
+            grid-template-columns:
+                1fr 1fr;
+
+            gap: 15px;
+
+            padding: 18px 0;
+
+            border-top:
+                1px solid #edf0f4;
+
+            border-bottom:
+                1px solid #edf0f4;
+        }
+
+
+        .detail {
+
+            display: flex;
+
+            gap: 8px;
+        }
+
+
+        .detail-icon {
+
+            font-size: 18px;
+        }
+
+
+        .detail small {
+
+            display: block;
+
+            color: #8994a4;
+
+            font-size: 10px;
+
+            margin-bottom: 4px;
+        }
+
+
+        .detail strong {
+
+            font-size: 13px;
+
+            color: #273344;
+        }
+
+
+        /* =========================
+           CARD FOOTER
+        ========================== */
+
+        .card-footer {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-top: 20px;
+        }
+
+
+        .fare-label {
+
+            color: #8994a4;
+
+            font-size: 10px;
+        }
+
+
+        .fare {
+
+            color: #087ea4;
+
+            font-size: 22px;
+
+            font-weight: bold;
+
+            margin-top: 4px;
+        }
+
+
+        .book-btn {
+
+            background: #087ea4;
+
+            color: white;
+
+            text-decoration: none;
+
+            padding: 11px 17px;
+
+            border-radius: 8px;
+
+            font-size: 13px;
+
+            font-weight: 600;
+
+            transition: 0.3s;
+        }
+
+
+        .book-btn:hover {
+
+            background: #065e7a;
+        }
+
+
+        /* =========================
+           NO RESULT
+        ========================== */
+
+        .no-result {
+
+            grid-column: 1 / -1;
+
+            text-align: center;
+
+            background: white;
+
+            padding: 70px 20px;
+
+            border-radius: 15px;
+
+            display: none;
+        }
+
+
+        .no-result-icon {
+
+            font-size: 60px;
+
+            margin-bottom: 15px;
+        }
+
+
+        .no-result p {
+
+            color: #6c7685;
+
+            margin-top: 10px;
+        }
+
+
+        /* =========================
+           FOOTER
+        ========================== */
+
+        footer {
+
+            background: #102a3a;
+
+            color: white;
+
+            text-align: center;
+
+            padding: 30px;
+
+            margin-top: 50px;
+        }
+
+
+        footer p {
+
+            color: #aebdc6;
+
+            margin-top: 8px;
+        }
+
+
+        /* =========================
+           ANIMATION
+        ========================== */
+
+        @keyframes fadeIn {
+
+            from {
+
+                opacity: 0;
+
+                transform:
+                    translateY(15px);
+            }
+
+            to {
+
+                opacity: 1;
+
+                transform:
+                    translateY(0);
+            }
+        }
+
+
+        /* =========================
+           RESPONSIVE
+        ========================== */
+
+        @media (max-width: 1000px) {
+
+            .cruise-grid {
+
+                grid-template-columns:
+                    repeat(2, 1fr);
+            }
+        }
+
+
+        @media (max-width: 750px) {
+
+            .nav-links {
+
+                display: none;
+            }
+
+
+            .search-container {
+
+                grid-template-columns: 1fr;
+            }
+
+
+            .cruise-grid {
+
+                grid-template-columns: 1fr;
+            }
+
+
+            .hero h1 {
+
+                font-size: 35px;
+            }
+
+
+            .section-header {
+
+                flex-direction: column;
+
+                align-items: flex-start;
+
+                gap: 15px;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =========================
+         NAVBAR
+    ========================== -->
+
+    <nav class="navbar">
+
+        <div class="logo">
+            🚢 CruiseBook
+        </div>
+
+
+        <div class="nav-links">
+
+            <a href="/">
+                Home
+            </a>
+
+            <a href="{% url 'view_cruise' %}">
+                Cruises
+            </a>
+
+            <a href="#">
+                My Bookings
+            </a>
+
+            <a href="#">
+                About
+            </a>
+
+        </div>
+
+
+        <a href="#" class="login-btn">
+            Login
+        </a>
+
+    </nav>
+
+
+
+    <!-- =========================
+         HERO
+    ========================== -->
+
+    <section class="hero">
+
+        <div>
+
+            <h1>
+                Explore Our Cruises
+            </h1>
+
+            <p>
+                Find your perfect cruise and
+                start your unforgettable journey.
+            </p>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =========================
+         SEARCH & FILTER
+    ========================== -->
+
+    <section class="search-section">
+
+        <div class="search-container">
+
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search cruise line, ship or destination..."
+            >
+
+
+            <select id="destinationFilter">
+
+                <option value="all">
+                    All Destinations
+                </option>
+
+
+                {% for cruise in cruises %}
+
+                    <option
+                        value="{{ cruise.destination|lower }}"
+                    >
+
+                        {{ cruise.destination }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+
+            <select id="priceFilter">
+
+                <option value="all">
+                    All Fares
+                </option>
+
+                <option value="low">
+                    Under ₹50,000
+                </option>
+
+                <option value="medium">
+                    ₹50,000 - ₹1,00,000
+                </option>
+
+                <option value="high">
+                    Above ₹1,00,000
+                </option>
+
+            </select>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =========================
+         CRUISES
+    ========================== -->
+
+    <main class="cruise-section">
+
+
+        <div class="section-header">
+
+            <div>
+
+                <h2>
+                    Available Cruises
+                </h2>
+
+                <p>
+                    Choose from our available
+                    cruise journeys.
+                </p>
+
+            </div>
+
+
+            <span
+                class="cruise-count"
+                id="cruiseCount"
+            >
+
+                {{ cruises|length }}
+                Cruises
+
+            </span>
+
+        </div>
+
+
+
+        <!-- =========================
+             CRUISE CARDS
+        ========================== -->
+
+        <div
+            class="cruise-grid"
+            id="cruiseGrid"
+        >
+
+
+            {% for cruise in cruises %}
+
+
+                <div
+                    class="cruise-card"
+
+                    data-cruise-line="{{ cruise.cruise_line|lower }}"
+
+                    data-ship="{{ cruise.ship|lower }}"
+
+                    data-destination="{{ cruise.destination|lower }}"
+
+                    data-price="{{ cruise.adult_fare }}"
+                >
+
+
+                    <!-- Header -->
+
+                    <div class="card-header">
+
+                        <div class="ship-icon">
+                            🚢
+                        </div>
+
+
+                        <span class="destination">
+
+                            {{ cruise.destination }}
+
+                        </span>
+
+                    </div>
+
+
+
+                    <!-- Body -->
+
+                    <div class="card-body">
+
+
+                        <!-- Cruise Line -->
+
+                        <span class="label">
+                            Cruise Line
+                        </span>
+
+                        <h3 class="cruise-line">
+
+                            {{ cruise.cruise_line }}
+
+                        </h3>
+
+
+
+                        <!-- Ship -->
+
+                        <span class="label">
+                            Ship
+                        </span>
+
+                        <p class="ship-name">
+
+                            {{ cruise.ship }}
+
+                        </p>
+
+
+
+                        <!-- Details -->
+
+                        <div class="details">
+
+
+                            <!-- Destination -->
+
+                            <div class="detail">
+
+                                <span class="detail-icon">
+                                    🌍
+                                </span>
+
+                                <div>
+
+                                    <small>
+                                        Destination
+                                    </small>
+
+                                    <strong>
+                                        {{ cruise.destination }}
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+
+
+                            <!-- Nights -->
+
+                            <div class="detail">
+
+                                <span class="detail-icon">
+                                    🌙
+                                </span>
+
+                                <div>
+
+                                    <small>
+                                        Duration
+                                    </small>
+
+                                    <strong>
+                                        {{ cruise.nights }} Nights
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+
+
+                            <!-- Capacity -->
+
+                            <div class="detail">
+
+                                <span class="detail-icon">
+                                    👥
+                                </span>
+
+                                <div>
+
+                                    <small>
+                                        Capacity
+                                    </small>
+
+                                    <strong>
+                                        {{ cruise.capacity }}
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+
+
+                            <!-- Fare -->
+
+                            <div class="detail">
+
+                                <span class="detail-icon">
+                                    💰
+                                </span>
+
+                                <div>
+
+                                    <small>
+                                        Adult Fare
+                                    </small>
+
+                                    <strong>
+                                        ₹{{ cruise.adult_fare }}
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+
+                        </div>
+
+
+
+                        <!-- Footer -->
+
+                        <div class="card-footer">
+
+
+                            <div>
+
+                                <span class="fare-label">
+                                    Starting from
+                                </span>
+
+                                <div class="fare">
+
+                                    ₹{{ cruise.adult_fare }}
+
+                                </div>
+
+                            </div>
+
+
+                            <button
+                                type="button"
+                                class="book-btn"
+                                onclick="openBooking('{{ cruise.id }}')"
+                            >
+                                View Details
+                            </button>
+
+                        </div>
+
+
+                    </div>
+
+                </div>
+
+
+            {% empty %}
+
+
+                <div class="no-result"
+                     style="display:block;">
+
+                    <div class="no-result-icon">
+                        🚢
+                    </div>
+
+                    <h2>
+                        No Cruises Available
+                    </h2>
+
+                    <p>
+                        There are currently no cruises
+                        available in the database.
+                    </p>
+
+                </div>
+
+
+            {% endfor %}
+
+
+
+            <!-- Search No Result -->
+
+            <div
+                class="no-result"
+                id="noResult"
+            >
+
+                <div class="no-result-icon">
+                    🔍
+                </div>
+
+                <h2>
+                    No Cruises Found
+                </h2>
+
+                <p>
+                    Try changing your search or
+                    filter options.
+                </p>
+
+            </div>
+
+
+        </div>
+
+    </main>
+
+
+
+    <!-- =========================
+         FOOTER
+    ========================== -->
+
+    <footer>
+
+        <h3>
+            🚢 CruiseBook
+        </h3>
+
+        <p>
+            Your journey begins with us.
+        </p>
+
+        <br>
+
+        <small>
+            © 2026 CruiseBook. All rights reserved.
+        </small>
+
+    </footer>
+
+
+
+    <!-- =========================
+         JAVASCRIPT
+    ========================== -->
+
+    <script>
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            function () {
+
+
+                /* =========================
+                   ELEMENTS
+                ========================== */
+
+                const searchInput =
+                    document.getElementById(
+                        "searchInput"
+                    );
+
+
+                const destinationFilter =
+                    document.getElementById(
+                        "destinationFilter"
+                    );
+
+
+                const priceFilter =
+                    document.getElementById(
+                        "priceFilter"
+                    );
+
+
+                const cruiseCards =
+                    document.querySelectorAll(
+                        ".cruise-card"
+                    );
+
+
+                const cruiseCount =
+                    document.getElementById(
+                        "cruiseCount"
+                    );
+
+
+                const noResult =
+                    document.getElementById(
+                        "noResult"
+                    );
+
+
+
+                /* =========================
+                   FILTER FUNCTION
+                ========================== */
+
+                function filterCruises() {
+
+
+                    const searchText =
+                        searchInput.value
+                            .toLowerCase()
+                            .trim();
+
+
+                    const selectedDestination =
+                        destinationFilter.value
+                            .toLowerCase();
+
+
+                    const selectedPrice =
+                        priceFilter.value;
+
+
+                    let visibleCount = 0;
+
+
+
+                    /* =========================
+                       LOOP THROUGH CRUISES
+                    ========================== */
+
+                    cruiseCards.forEach(
+                        function (card) {
+
+
+                            const cruiseLine =
+                                card.dataset
+                                    .cruiseLine;
+
+
+                            const ship =
+                                card.dataset
+                                    .ship;
+
+
+                            const destination =
+                                card.dataset
+                                    .destination;
+
+
+                            const price =
+                                parseFloat(
+                                    card.dataset.price
+                                );
+
+
+
+                            /* =====================
+                               SEARCH
+                            ===================== */
+
+                            const matchesSearch =
+
+                                cruiseLine
+                                    .includes(searchText)
+
+                                ||
+
+                                ship
+                                    .includes(searchText)
+
+                                ||
+
+                                destination
+                                    .includes(searchText);
+
+
+
+                            /* =====================
+                               DESTINATION
+                            ===================== */
+
+                            const matchesDestination =
+
+                                selectedDestination ===
+                                "all"
+
+                                ||
+
+                                destination ===
+                                selectedDestination;
+
+
+
+                            /* =====================
+                               PRICE
+                            ===================== */
+
+                            let matchesPrice = true;
+
+
+                            if (
+                                selectedPrice ===
+                                "low"
+                            ) {
+
+                                matchesPrice =
+                                    price < 50000;
+
+                            }
+
+
+                            else if (
+                                selectedPrice ===
+                                "medium"
+                            ) {
+
+                                matchesPrice =
+                                    price >= 50000 &&
+                                    price <= 100000;
+
+                            }
+
+
+                            else if (
+                                selectedPrice ===
+                                "high"
+                            ) {
+
+                                matchesPrice =
+                                    price > 100000;
+
+                            }
+
+
+
+                            /* =====================
+                               FINAL
+                            ===================== */
+
+                            if (
+
+                                matchesSearch &&
+
+                                matchesDestination &&
+
+                                matchesPrice
+
+                            ) {
+
+                                card.style.display =
+                                    "";
+
+                                visibleCount++;
+
+                            }
+
+                            else {
+
+                                card.style.display =
+                                    "none";
+
+                            }
+
+                        }
+                    );
+
+
+
+                    /* =========================
+                       UPDATE COUNT
+                    ========================== */
+
+                    cruiseCount.textContent =
+                        visibleCount +
+                        " Cruises";
+
+
+
+                    /* =========================
+                       NO RESULT
+                    ========================== */
+
+                    if (visibleCount === 0) {
+
+                        noResult.style.display =
+                            "block";
+
+                    }
+
+                    else {
+
+                        noResult.style.display =
+                            "none";
+
+                    }
+
+                }
+
+
+
+                /* =========================
+                   EVENTS
+                ========================== */
+
+                searchInput.addEventListener(
+                    "input",
+                    filterCruises
+                );
+
+
+                destinationFilter.addEventListener(
+                    "change",
+                    filterCruises
+                );
+
+
+                priceFilter.addEventListener(
+                    "change",
+                    filterCruises
+                );
+
+
+
+                /* =========================
+                   BOOK BUTTON
+                ========================== */
+
+                const bookButtons =
+                    document.querySelectorAll(
+                        ".book-btn"
+                    );
+
+
+                bookButtons.forEach(
+                    function (button) {
+
+                        button.addEventListener(
+                            "click",
+                            function (event) {
+
+                                event.preventDefault();
+
+                                const cruiseId =
+                                    this.dataset
+                                        .cruiseId;
+
+
+                                console.log(
+                                    "Selected Cruise ID:",
+                                    cruiseId
+                                );
+
+                                /*
+                                    Later we will change this
+                                    to:
+
+                                    window.location.href =
+                                    "/cruises/" +
+                                    cruiseId +
+                                    "/";
+
+                                    when we create the
+                                    cruise detail page.
+                                */
+
+                            }
+                        );
+
+                    }
+                );
+
+            }
+
+        );
+        function openBooking(cruiseId) {
+
+            window.location.href =
+                "/booking/" + cruiseId + "/";
+
+        }
+
+    </script>
+
+
+</body>
+
+</html>
